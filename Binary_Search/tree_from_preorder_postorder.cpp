@@ -10,16 +10,16 @@ struct Node {
 };
 */
 
-
 class Solution {
 public:
 
-    // Find position of element in inorder array
-    int findposition(int in[], int element, int n) {
+    // Function to find element position in Postorder array
+    int findposition(int post[], int element, int n) {
 
         for(int i = 0; i < n; i++) {
 
-            if(in[i] == element) {
+            // Check element
+            if(post[i] == element) {
                 return i;
             }
         }
@@ -27,41 +27,50 @@ public:
         return -1;
     }
 
-    // Build Binary Tree
-    Node* solve(int in[], int pre[], int &index,
-                int inorderstart, int inorderend, int n) {
+    // Recursive function to construct Binary Tree
+    Node* solve(int pre[], int post[], int &index,
+                int postorderstart, int postorderend, int n) {
 
-        // Base Case
-        if(index >= n || inorderstart > inorderend) {
+        // Base Case: No elements left
+        if(index >= n || postorderstart > postorderend) {
             return NULL;
         }
 
-        // Create root node using preorder
-        int element = pre[index++];
-        Node* root = new Node(element);
+        // First element of Preorder is always Root
+        Node* root = new Node(pre[index++]);
 
-        // Find root position in inorder
-        int position = findposition(in, element, n);
+        // If only one element is present, return root
+        if(postorderstart == postorderend) {
+            return root;
+        }
 
-        // Create left subtree
-        root->left = solve(in, pre, index,
-                           inorderstart, position - 1, n);
+        // Find next preorder element in Postorder
+        int position = findposition(post, pre[index], n);
 
-        // Create right subtree
-        root->right = solve(in, pre, index,
-                            position + 1, inorderend, n);
+        // Construct Left Subtree
+        root->left = solve(pre, post, index,
+                           postorderstart, position, n);
 
+        // Construct Right Subtree
+        root->right = solve(pre, post, index,
+                            position + 1, postorderend - 1, n);
+
+        // Return root node
         return root;
     }
 
-    // Main function
-    Node* buildTree(int in[], int pre[], int n) {
+    // Main function to construct Binary Tree
+    Node* constructTree(int pre[], int post[], int size) {
 
+        // Initialize preorder index
         int index = 0;
 
-        Node* ans = solve(in, pre, index, 0, n - 1, n);
+        // Call recursive function
+        Node* ans = solve(pre, post, index, 0, size - 1, size);
 
         return ans;
     }
 };
+
+
 
